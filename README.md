@@ -1,5 +1,7 @@
 # Foodtrein
 
+![Foodtrein’s dark-mode weekly meal planner on a laptop beside the light-mode profile setup on a phone](docs/foodtrein-mockup.jpg)
+
 Foodtrein builds a seven-day Indian meal plan for one adult using a food budget, dietary preference and cooking time. Set a daily budget in rupees or enter a monthly amount to divide across 30 days.
 
 Choose vegetarian or non-vegetarian meals, exclude ingredients, and adjust prices to match your local shops. Open any meal for quantities and preparation steps. Swapping a dish updates the day's nutrition estimates and the weekly grocery checklist.
