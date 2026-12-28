@@ -1,0 +1,16 @@
+# macOS metadata
+.DS_Store
+._*
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Original mockups. The live site uses the images under assets/.
+/meals.png
+/quick-meals.png
+
+# Python preview and Pages build
+__pycache__/
+_site/

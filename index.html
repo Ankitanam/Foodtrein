@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111211">
+<title>Foodtrein · Meal planner</title>
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<link rel="preload" href="assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/paneer.jpg" as="image">
+<link rel="stylesheet" href="style.css">
+<script>try{if(localStorage.foodtreinTheme==='light')document.documentElement.dataset.theme='light'}catch{}</script>
+</head>
+<body>
+<header>
+ <div class="wrap mast">
+  <div class="brand"><img src="assets/mark.svg" width="38" height="38" alt="">Foodtrein</div>
+  <nav hidden id="nav" aria-label="Planner">
+   <button onclick="view(0)" class="active"><span data-i="calendar"></span>Meal planner</button>
+   <button onclick="view(1)"><span data-i="cart"></span>Grocery list</button>
+   <button onclick="edit()"><span data-i="tag"></span>Food prices</button>
+   <button onclick="showProfile()"><span data-i="person"></span>Profile</button>
+  </nav>
+  <div class="utilities">
+   <button class="help" aria-label="How it works" onclick="help()"><span data-i="help"></span><span>How it works</span></button>
+   <button class="circle" id="theme" onclick="switchTheme()" aria-label="Switch theme"></button>
+  </div>
+ </div>
+</header>
+<main>
+ <section id="onboard" aria-label="Plan setup">
+  <aside id="showcase" aria-label="Featured meals" aria-roledescription="carousel">
+   <div id="slides" aria-hidden="true">
+    <img class="active" src="assets/paneer.jpg" alt="" fetchpriority="high" draggable="false">
+    <img src="assets/palak.jpg" alt="" draggable="false">
+    <img src="assets/oats.jpg" alt="" draggable="false">
+   </div>
+   <div class="caption">
+    <div class="eyebrow">From the menu</div>
+    <div id="featured" aria-live="polite"></div>
+    <div class="slideButtons">
+     <button type="button" class="circle" aria-label="Previous meal" data-step="-1"><span data-i="left"></span></button>
+     <button type="button" class="circle" aria-label="Next meal" data-step="1"><span data-i="right"></span></button>
+    </div>
+   </div>
+  </aside>
+  <div class="setup">
+   <div class="steps">
+    <span id="stepOne"><i>1</i>Profile</span><div></div><span id="stepTwo"><i>2</i>Preferences</span>
+    <button type="button" id="cancelProfile" hidden>Cancel</button>
+   </div>
+   <form id="profile" autocomplete="off">
+    <h1 tabindex="-1">Let’s start with you</h1>
+    <p>Tell us a little about yourself so we can calculate your daily protein, vitamin and mineral targets.</p>
+    <div class="pair">
+     <label>Age<span class="entry"><input aria-label="Age in years" type="number" id="age" min="19" max="120" required placeholder="e.g. 28" inputmode="numeric"><span>years</span></span></label>
+     <label>Weight<span class="entry"><input aria-label="Weight in kg" type="number" id="weight" min="1" max="600" step="0.1" required placeholder="e.g. 65" inputmode="decimal"><span>kg</span></span></label>
+    </div>
+    <fieldset>
+     <legend>Sex <button type="button" class="explain" aria-label="Why we ask for sex" onclick="explainSex()"><span data-i="info"></span></button></legend>
+     <div class="pair">
+      <label class="diet"><span data-i="female"></span>Female<input type="radio" name="sex" value="female" required></label>
+      <label class="diet"><span data-i="male"></span>Male<input type="radio" name="sex" value="male" required></label>
+     </div>
+    </fieldset>
+    <small class="scope">For healthy adults aged 19 and over, outside pregnancy and breastfeeding.</small>
+    <button class="primary">Continue <span data-i="right"></span></button>
+    <small class="privacy"><span data-i="lock"></span>Your profile details clear when you reload.</small>
+   </form>
+   <form id="settings" hidden>
+    <h1 tabindex="-1">Meal preferences</h1>
+    <p id="preview"></p>
+    <div class="budgetLabel">
+     <label for="amount">Food budget</label>
+     <div class="toggle"><button type="button" onclick="period(false)">Daily</button><button type="button" onclick="period(true)">Monthly</button></div>
+    </div>
+    <div class="entry money">₹<input type="number" required min="1" max="10000000" step=".01" id="amount"><span id="unit"></span></div>
+    <small id="conversion"></small>
+    <fieldset>
+     <legend>Diet preference</legend>
+     <div class="pair">
+      <label class="diet"><span data-i="leaf"></span>Vegetarian<input name="diet" type="radio" value="veg"></label>
+      <label class="diet"><span data-i="meat"></span>Non-veg<input name="diet" type="radio" value="meat"></label>
+     </div>
+    </fieldset>
+    <fieldset>
+     <legend>Maximum time per meal</legend>
+     <div class="timeOptions">
+      <label>15 min<input type="radio" name="duration" value="15"></label>
+      <label>30 min<input type="radio" name="duration" value="30"></label>
+      <label>Custom<input type="radio" name="duration" value="custom"></label>
+     </div>
+     <label class="entry" id="customEntry" hidden><input type="number" id="customTime" aria-label="Custom minutes per meal" min="8" max="120" step="1" placeholder="8–120" inputmode="numeric" disabled required><span>min per meal</span></label>
+     <small id="timeHint"></small>
+    </fieldset>
+    <div class="formButtons">
+     <button class="outline" type="button" aria-label="Back to profile" onclick="setupStep(1)"><span data-i="left"></span></button>
+     <button class="primary">Build my plan <span data-i="right"></span></button>
+    </div>
+   </form>
+  </div>
+ </section>
+ <div id="planner" class="wrap" hidden>
+  <section class="top">
+   <div><h1 id="heading" tabindex="-1">Meal planner</h1><p id="subtitle"></p></div>
+   <div class="toolbar">
+    <button class="outline" onclick="window.print()" aria-label="Print"><span data-i="print"></span><span id="what">Print</span></button>
+    <button class="primary" onclick="showProfile(2)"><span data-i="settings"></span>Plan settings</button>
+   </div>
+  </section>
+  <div class="filters">
+   <div class="limit" role="group" aria-label="Maximum time per meal">
+    <span><span data-i="clock"></span>Max per meal</span>
+    <div class="limits"><button data-minutes="15">15 min</button><button data-minutes="30">30 min</button><button data-minutes="custom" aria-haspopup="dialog">Custom</button></div>
+   </div>
+   <button class="exclude" onclick="chooseFoods()"><span data-i="filter"></span><span id="skipLabel">Exclude foods</span></button>
+  </div>
+  <section id="result" aria-live="polite"></section>
+  <footer>Estimates for one adult using quantities before preparation. See Grocery list for price sources. Seasonings, fuel and waste are excluded. Times are approximate. Overnight soaking is listed separately. Photos are illustrative. The <a href="https://www.nin.res.in/downloads/My%20plate%20for%20the%20day-20-12-2022.pdf">ICMR–NIN 2,000 kcal plate</a> is a general reference. Calorie needs are not personalised.</footer>
+ </div>
+</main>
+<dialog aria-labelledby="modalTitle" id="popup"></dialog>
+<script src="nutrition.js"></script><script src="planner.js"></script><script src="market.js"></script><script src="app.js"></script>
+</body>
+</html>

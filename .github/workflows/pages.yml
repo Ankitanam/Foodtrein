@@ -1,0 +1,60 @@
+name: Publish Foodtrein
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    # Check for the daily report at 18:17 and 22:17 in India.
+    - cron: '47 12,16 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: foodtrein-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Test the price importer
+        run: python3 -B -m unittest scripts.test_prices
+      - name: Fetch today's retail report
+        run: |
+          if ! python3 scripts/update_prices.py; then
+            # Keep the previous site online if a scheduled update fails.
+            if [ "$GITHUB_EVENT_NAME" = schedule ]; then exit 1; fi
+            echo "::warning::Using the dated snapshot included in this release."
+          fi
+      - name: Verify and assemble the static site
+        run: |
+          node test.cjs
+          node scripts/pages.cjs --build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+          # Only .nojekyll and the explicitly listed public files are in _site.
+          include-hidden-files: true
+
+  deploy:
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
